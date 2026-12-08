@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interaktif 30 Soal Faktor & FPB • Kelas 4 SD</title>
+    <!-- Tailwind CSS untuk tampilan responsif dan rapi -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Fredoka & Nunito agar senada dengan materi belajar Faktor & FPB -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #ecfdf5;
+            background-image: radial-gradient(#a7f3d0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bounce-short {
+            animation: bounceShort 0.45s ease;
+        }
+        @keyframes bounceShort {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- HEADER UTAMA (Senada dengan Materi Faktor & FPB) -->
+    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-slate-900 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center font-display text-xl sm:text-2xl font-bold shadow-md transform -rotate-3">
+                    30
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-bold tracking-wide leading-tight">Tantangan 30 Soal Faktor & FPB</h1>
+                    <p class="text-xs text-emerald-100 font-semibold">Soal Langsung & Soal Cerita • Kelas 4 SD</p>
+                </div>
+            </div>
+
+            <!-- Indikator Penyimpanan Otomatis & Skor -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Badge Status Tersimpan -->
+                <div id="save-badge" class="hidden sm:flex items-center gap-1.5 bg-white/15 border border-white/25 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-50">
+                    <span>💾</span> Tersimpan Otomatis
+                </div>
+
+                <!-- Skor Benar -->
+                <div class="flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3.5 py-1.5 rounded-2xl border border-white/25">
+                    <span class="text-xl">⭐</span>
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-emerald-100 font-bold">Skor Benar</p>
+                        <p class="font-display text-base sm:text-lg font-bold leading-none"><span id="score-correct">0</span> / 30</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROGRESS BAR KESELURUHAN -->
+        <div class="w-full bg-teal-950/40 h-2">
+            <div id="top-progress-bar" class="bg-amber-400 h-2 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- LAYOUT UTAMA (SOAL DI KIRI/ATAS, NAVIGASI NOMOR DI KANAN/BAWAH) -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- KOLOM SOAL UTAMA (8 Kolom di Layar Besar) -->
+        <div class="lg:col-span-8 space-y-5">
+            
+            <!-- Kartu Soal -->
+            <div id="question-card" class="bg-white rounded-3xl shadow-xl border-2 border-emerald-100 overflow-hidden fade-in">
+                <!-- Header Kartu Soal -->
+                <div class="bg-slate-50 border-b border-slate-200 px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-emerald-600 text-white font-display font-bold px-3.5 py-1 rounded-xl text-sm">
+                            Soal <span id="q-number">1</span> / 30
+                        </span>
+                        <span id="q-type-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-teal-100 text-teal-800">
+                            Soal Langsung
+                        </span>
+                    </div>
+                    <span id="q-status-text" class="text-xs font-bold text-slate-400">
+                        Belum dijawab
+                    </span>
+                </div>
+
+                <!-- Isi Pertanyaan & Pilihan Ganda -->
+                <div class="p-5 sm:p-7 space-y-6">
+                    <!-- Teks Pertanyaan -->
+                    <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 sm:p-5">
+                        <p id="q-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                            Memuat soal...
+                        </p>
+                    </div>
+
+                    <!-- Daftar Opsi Pilihan Ganda (A, B, C, D) -->
+                    <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Tombol opsi dirender melalui JavaScript -->
+                    </div>
+
+                    <!-- Kotak Umpan Balik Langsung (Benar / Salah + Pembahasan) -->
+                    <div id="feedback-box" class="hidden rounded-2xl p-5 border-2 fade-in">
+                        <div class="flex items-start gap-3">
+                            <span id="feedback-icon" class="text-3xl flex-shrink-0">🎉</span>
+                            <div class="space-y-1.5">
+                                <h3 id="feedback-title" class="font-display text-lg sm:text-xl font-bold">
+                                    Jawaban Kamu Benar!
+                                </h3>
+                                <p id="feedback-explanation" class="text-sm sm:text-base leading-relaxed">
+                                    Pembahasan akan muncul di sini.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi Sebelumnya & Selanjutnya -->
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <button id="btn-prev" onclick="prevQuestion()" class="px-5 py-3 rounded-2xl font-bold text-sm sm:text-base bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-2">
+                            <span>⬅️</span> Sebelumnya
+                        </button>
+
+                        <button id="btn-next" onclick="nextQuestion()" class="px-6 py-3 rounded-2xl font-bold text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all flex items-center gap-2">
+                            Selanjutnya <span>➡️</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Rekapitulasi / Selesai Quiz -->
+            <div id="summary-card" class="hidden bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-400 rounded-3xl p-6 sm:p-8 text-slate-900 shadow-xl border-2 border-amber-300 fade-in">
+                <div class="text-center max-w-lg mx-auto space-y-3">
+                    <div class="text-5xl">🏆</div>
+                    <h2 class="text-2xl sm:text-3xl font-bold">Hasil Quiz Faktor & FPB Kamu!</h2>
+                    <p class="font-semibold text-slate-800 text-sm sm:text-base">
+                        Kamu telah menyelesaikan seluruh 30 soal Faktor & FPB (Soal Langsung & Soal Cerita).
+                    </p>
+                    
+                    <div class="bg-white/90 backdrop-blur rounded-2xl p-4 my-4 grid grid-cols-3 gap-2 shadow-inner">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">Benar</p>
+                            <p id="sum-correct" class="font-display text-2xl font-bold text-emerald-600">0</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">Salah</p>
+                            <p id="sum-wrong" class="font-display text-2xl font-bold text-rose-600">0</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 uppercase">Nilai Akhir</p>
+                            <p id="sum-score" class="font-display text-2xl font-bold text-teal-700">0</p>
+                        </div>
+                    </div>
+
+                    <p id="sum-predicate" class="font-bold text-base text-slate-900 bg-white/60 py-2 px-4 rounded-xl">
+                        Predikat: Luar Biasa!
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- KOLOM NAVIGASI NOMOR SOAL (4 Kolom di Layar Besar) -->
+        <aside class="lg:col-span-4 bg-white rounded-3xl shadow-xl border-2 border-emerald-100 p-5 space-y-5 lg:sticky lg:top-24">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="font-display text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span>🧭</span> Navigasi Soal
+                </h2>
+                <span id="answered-counter" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">
+                    0 / 30 Terjawab
+                </span>
+            </div>
+
+            <!-- Keterangan Warna Navigasi -->
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Benar
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> Salah
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded bg-white border-2 border-teal-500 inline-block"></span> Aktif
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block"></span> Belum
+                </div>
+            </div>
+
+            <!-- Grid 30 Tombol Nomor Soal -->
+            <div id="nav-grid" class="grid grid-cols-6 sm:grid-cols-10 lg:grid-cols-5 gap-2">
+                <!-- 30 tombol nomor akan dibuat oleh JavaScript -->
+            </div>
+
+            <!-- Tombol Lihat Rekap & Reset Quiz -->
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <button onclick="showSummaryModal()" class="w-full py-2.5 px-4 rounded-xl font-bold text-sm bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-all">
+                    📊 Lihat Rekap Nilai Sementara
+                </button>
+                <button onclick="openResetConfirm()" class="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-all">
+                    🔄 Ulangi Quiz dari Awal (Reset)
+                </button>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- MODAL KONFIRMASI RESET (PENGGANTI CONFIRM() BAWAAN BROWSER) -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-slate-100 text-center space-y-4 fade-in">
+            <div class="text-4xl">⚠️</div>
+            <h3 class="font-display text-xl font-bold text-slate-800">Ulangi Quiz dari Awal?</h3>
+            <p class="text-sm text-slate-600">
+                Semua jawaban yang sudah tersimpan akan dihapus dan urutan opsi pilihan ganda akan diacak ulang.
+            </p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeResetConfirm()" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-700">
+                    Batal
+                </button>
+                <button onclick="confirmResetQuiz()" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-rose-600 hover:bg-rose-700 text-white shadow">
+                    Ya, Ulangi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center py-5 text-xs text-slate-500">
+        Quiz Evaluasi Faktor & FPB (Metode Faktor) • Kelas 4 SD • Progres Tersimpan Otomatis di Perangkat
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- DATA 30 SOAL BARU & LOGIKA QUIZ (AUTO-SAVE + RANDOMIZED)  -->
+    <!-- ========================================================= -->
+    <script>
+        // Kunci penyimpanan lokal khusus untuk quiz Faktor & FPB
+        const STORAGE_KEY = 'fpb_kelas4_quiz_30soal_v1';
+
+        // 30 Soal Baru (15 Soal Langsung + 15 Soal Cerita, berbeda dari materi sebelumnya)
+        const rawQuestions = [
+            // --- BAGIAN A: 15 SOAL LANGSUNG (FAKTOR & FPB) ---
+            {
+                id: 1,
+                type: "Soal Langsung",
+                question: "Semua faktor (pembagi habis) dari bilangan 16 adalah...",
+                correctAnswer: "1, 2, 4, 8, 16",
+                distractors: ["1, 2, 4, 6, 16", "1, 4, 8, 12, 16", "2, 4, 6, 8, 16"],
+                explanation: "Pasangan perkalian 16 adalah 1×16, 2×8, dan 4×4. Jadi faktor dari 16 adalah 1, 2, 4, 8, dan 16."
+            },
+            {
+                id: 2,
+                type: "Soal Langsung",
+                question: "Bilangan di bawah ini yang BUKAN merupakan faktor dari 20 adalah...",
+                correctAnswer: "6",
+                distractors: ["4", "5", "10"],
+                explanation: "Faktor 20 adalah 1, 2, 4, 5, 10, 20. Angka 6 tidak bisa membagi habis 20."
+            },
+            {
+                id: 3,
+                type: "Soal Langsung",
+                question: "Faktor persekutuan (faktor yang sama) dari 6 dan 10 adalah...",
+                correctAnswer: "1 dan 2",
+                distractors: ["1 dan 3", "2 dan 5", "1, 2, dan 3"],
+                explanation: "Faktor 6: 1, 2, 3, 6 | Faktor 10: 1, 2, 5, 10. Angka yang sama di keduanya adalah 1 dan 2."
+            },
+            {
+                id: 4,
+                type: "Soal Langsung",
+                question: "Tentukan FPB dari bilangan 6 dan 15!",
+                correctAnswer: "3",
+                distractors: ["1", "5", "6"],
+                explanation: "Faktor 6: 1, 2, 3, 6 | Faktor 15: 1, 3, 5, 15. Faktor yang sama dan terbesar adalah 3."
+            },
+            {
+                id: 5,
+                type: "Soal Langsung",
+                question: "Faktor Persekutuan Terbesar (FPB) dari 9 dan 12 adalah...",
+                correctAnswer: "3",
+                distractors: ["4", "6", "9"],
+                explanation: "Faktor 9: 1, 3, 9 | Faktor 12: 1, 2, 3, 4, 6, 12. Faktor terbesar yang sama adalah 3."
+            },
+            {
+                id: 6,
+                type: "Soal Langsung",
+                question: "Berapakah nilai FPB dari 14 dan 21?",
+                correctAnswer: "7",
+                distractors: ["2", "3", "14"],
+                explanation: "Faktor 14: 1, 2, 7, 14 | Faktor 21: 1, 3, 7, 21. Angka terbesar yang sama adalah 7."
+            },
+            {
+                id: 7,
+                type: "Soal Langsung",
+                question: "Tentukan FPB dari 12 dan 20!",
+                correctAnswer: "4",
+                distractors: ["2", "6", "10"],
+                explanation: "Faktor 12: 1, 2, 3, 4, 6, 12 | Faktor 20: 1, 2, 4, 5, 10, 20. Faktor persekutuan terbesarnya adalah 4."
+            },
+            {
+                id: 8,
+                type: "Soal Langsung",
+                question: "Nilai FPB dari bilangan 16 dan 20 adalah...",
+                correctAnswer: "4",
+                distractors: ["2", "5", "8"],
+                explanation: "Faktor 16: 1, 2, 4, 8, 16 | Faktor 20: 1, 2, 4, 5, 10, 20. Faktor yang sama: 1, 2, 4. Terbesar = 4."
+            },
+            {
+                id: 9,
+                type: "Soal Langsung",
+                question: "Berapakah FPB dari 15 dan 25?",
+                correctAnswer: "5",
+                distractors: ["3", "10", "15"],
+                explanation: "Faktor 15: 1, 3, 5, 15 | Faktor 25: 1, 5, 25. Jadi FPB dari 15 dan 25 adalah 5."
+            },
+            {
+                id: 10,
+                type: "Soal Langsung",
+                question: "Tentukan FPB dari 20 dan 30!",
+                correctAnswer: "10",
+                distractors: ["5", "15", "20"],
+                explanation: "Faktor 20: 1, 2, 4, 5, 10, 20 | Faktor 30: 1, 2, 3, 5, 6, 10, 15, 30. Yang sama dan terbesar adalah 10."
+            },
+            {
+                id: 11,
+                type: "Soal Langsung",
+                question: "Faktor Persekutuan Terbesar (FPB) dari 18 dan 27 adalah...",
+                correctAnswer: "9",
+                distractors: ["3", "6", "18"],
+                explanation: "Faktor 18: 1, 2, 3, 6, 9, 18 | Faktor 27: 1, 3, 9, 27. Faktor terbesar yang sama adalah 9."
+            },
+            {
+                id: 12,
+                type: "Soal Langsung",
+                question: "Berapakah nilai FPB dari 24 dan 32?",
+                correctAnswer: "8",
+                distractors: ["4", "6", "12"],
+                explanation: "Faktor 24: 1, 2, 3, 4, 6, 8, 12, 24 | Faktor 32: 1, 2, 4, 8, 16, 32. Jadi FPB-nya adalah 8."
+            },
+            {
+                id: 13,
+                type: "Soal Langsung",
+                question: "Tentukan FPB dari 24 dan 36!",
+                correctAnswer: "12",
+                distractors: ["6", "8", "18"],
+                explanation: "Faktor 24: 1, 2, 3, 4, 6, 8, 12, 24 | Faktor 36: 1, 2, 3, 4, 6, 9, 12, 18, 36. Terbesar yang sama = 12."
+            },
+            {
+                id: 14,
+                type: "Soal Langsung",
+                question: "Nilai FPB dari bilangan 25 dan 40 adalah...",
+                correctAnswer: "5",
+                distractors: ["8", "10", "25"],
+                explanation: "Faktor 25: 1, 5, 25 | Faktor 40: 1, 2, 4, 5, 8, 10, 20, 40. FPB dari 25 dan 40 adalah 5."
+            },
+            {
+                id: 15,
+                type: "Soal Langsung",
+                question: "Faktor Persekutuan Terbesar (FPB) dari tiga bilangan: 12, 18, dan 24 adalah...",
+                correctAnswer: "6",
+                distractors: ["3", "4", "12"],
+                explanation: "Faktor 12: 1,2,3,4,6,12 | Faktor 18: 1,2,3,6,9,18 | Faktor 24: 1,2,3,4,6,8,12,24. Angka terbesar di ketiganya adalah 6."
+            },
+
+            // --- BAGIAN B: 15 SOAL CERITA FPB ---
+            {
+                id: 16,
+                type: "Soal Cerita",
+                question: "Rina memiliki 6 pita merah dan 9 pita kuning. Pita-pita tersebut akan dipotong dan dibagikan kepada teman-temannya sama banyak. Berapa teman paling banyak yang dapat menerima pita Rina?",
+                correctAnswer: "3 teman",
+                distractors: ["2 teman", "6 teman", "9 teman"],
+                explanation: "Cari FPB dari 6 dan 9. Faktor 6: 1, 2, 3, 6 | Faktor 9: 1, 3, 9. FPB = 3 teman."
+            },
+            {
+                id: 17,
+                type: "Soal Cerita",
+                question: "Ibu membuat 12 kue bolu dan 16 kue donat. Kue tersebut akan diletakkan ke dalam piring dengan jumlah yang sama banyak. Berapa piring paling banyak yang dibutuhkan Ibu?",
+                correctAnswer: "4 piring",
+                distractors: ["2 piring", "6 piring", "8 piring"],
+                explanation: "Cari FPB dari 12 dan 16. Faktor 12: 1, 2, 3, 4, 6, 12 | Faktor 16: 1, 2, 4, 8, 16. FPB = 4 piring."
+            },
+            {
+                id: 18,
+                type: "Soal Cerita",
+                question: "Andi mempunyai 14 kelereng biru dan 28 kelereng hijau. Ia ingin menyimpannya ke dalam beberapa kotak dengan isi sama banyak. Berapa kotak terbanyak yang dapat digunakan Andi?",
+                correctAnswer: "14 kotak",
+                distractors: ["7 kotak", "2 kotak", "21 kotak"],
+                explanation: "Cari FPB dari 14 dan 28. Faktor 14: 1, 2, 7, 14 | Faktor 28: 1, 2, 4, 7, 14, 28. FPB = 14 kotak."
+            },
+            {
+                id: 19,
+                type: "Soal Cerita",
+                question: "Dalam kegiatan kerja bakti, terdapat 15 siswa laki-laki dan 25 siswa perempuan. Mereka akan dibagi menjadi beberapa kelompok dengan jumlah anggota yang sama rata. Berapa kelompok paling banyak yang dapat dibentuk?",
+                correctAnswer: "5 kelompok",
+                distractors: ["3 kelompok", "10 kelompok", "15 kelompok"],
+                explanation: "Cari FPB dari 15 dan 25. Faktor 15: 1, 3, 5, 15 | Faktor 25: 1, 5, 25. FPB = 5 kelompok."
+            },
+            {
+                id: 20,
+                type: "Soal Cerita",
+                question: "Toko buah 'Segar' memiliki 20 buah mangga dan 24 buah salak. Buah-buahan itu akan dikemas ke dalam kantong plastik sama banyak. Berapa kantong plastik paling banyak yang diperlukan?",
+                correctAnswer: "4 kantong",
+                distractors: ["2 kantong", "5 kantong", "6 kantong"],
+                explanation: "Cari FPB dari 20 dan 24. Faktor 20: 1, 2, 4, 5, 10, 20 | Faktor 24: 1, 2, 3, 4, 6, 8, 12, 24. FPB = 4."
+            },
+            {
+                id: 21,
+                type: "Soal Cerita",
+                question: "Bibi memetik 18 tangkai bunga mawar dan 30 tangkai bunga melati. Bunga-bunga tersebut akan dirangkai ke dalam vas bunga dengan jumlah yang sama banyak. Berapa vas bunga paling banyak yang dibutuhkan Bibi?",
+                correctAnswer: "6 vas bunga",
+                distractors: ["3 vas bunga", "9 vas bunga", "12 vas bunga"],
+                explanation: "Cari FPB dari 18 dan 30. Faktor 18: 1, 2, 3, 6, 9, 18 | Faktor 30: 1, 2, 3, 5, 6, 10, 15, 30. FPB = 6."
+            },
+            {
+                id: 22,
+                type: "Soal Cerita",
+                question: "Pak Budi membagikan 21 bungkus mi instan dan 28 kaleng susu kepada tetangganya sama banyak. Berapa tetangga paling banyak yang menerima bingkisan Pak Budi?",
+                correctAnswer: "7 tetangga",
+                distractors: ["3 tetangga", "4 tetangga", "14 tetangga"],
+                explanation: "Cari FPB dari 21 dan 28. Faktor 21: 1, 3, 7, 21 | Faktor 28: 1, 2, 4, 7, 14, 28. FPB = 7 tetangga."
+            },
+            {
+                id: 23,
+                type: "Soal Cerita",
+                question: "Lani membeli 24 permen stroberi dan 30 permen cokelat. Permen tersebut akan dibagikan kepada teman sekelasnya sama banyak. Berapa teman paling banyak yang mendapat permen dari Lani?",
+                correctAnswer: "6 teman",
+                distractors: ["4 teman", "8 teman", "12 teman"],
+                explanation: "Cari FPB dari 24 dan 30. Faktor 24: 1, 2, 3, 4, 6, 8, 12, 24 | Faktor 30: 1, 2, 3, 5, 6, 10, 15, 30. FPB = 6."
+            },
+            {
+                id: 24,
+                type: "Soal Cerita",
+                question: "Ayah memiliki 16 ikan mas dan 32 ikan nila. Ikan-ikan itu akan dimasukkan ke dalam beberapa akuarium dengan jumlah yang sama banyak. Berapa akuarium paling banyak yang harus disiapkan Ayah?",
+                correctAnswer: "16 akuarium",
+                distractors: ["4 akuarium", "8 akuarium", "12 akuarium"],
+                explanation: "Cari FPB dari 16 dan 32. Faktor 16: 1, 2, 4, 8, 16 | Faktor 32: 1, 2, 4, 8, 16, 32. FPB = 16 akuarium."
+            },
+            {
+                id: 25,
+                type: "Soal Cerita",
+                question: "Panitia lomba menyediakan 27 penghapus dan 36 penggaris untuk hadiah peserta. Setiap paket hadiah berisi penghapus dan penggaris sama banyak. Berapa paket hadiah paling banyak yang dapat dibuat?",
+                correctAnswer: "9 paket",
+                distractors: ["3 paket", "6 paket", "12 paket"],
+                explanation: "Cari FPB dari 27 dan 36. Faktor 27: 1, 3, 9, 27 | Faktor 36: 1, 2, 3, 4, 6, 9, 12, 18, 36. FPB = 9 paket."
+            },
+            {
+                id: 26,
+                type: "Soal Cerita",
+                question: "Dina mempunyai 20 stiker bintang dan 35 stiker hewan. Stiker tersebut akan ditempelkan ke beberapa halaman buku gambar sama banyak. Berapa halaman buku paling banyak yang terisi stiker?",
+                correctAnswer: "5 halaman",
+                distractors: ["4 halaman", "7 halaman", "10 halaman"],
+                explanation: "Cari FPB dari 20 dan 35. Faktor 20: 1, 2, 4, 5, 10, 20 | Faktor 35: 1, 5, 7, 35. FPB = 5 halaman."
+            },
+            {
+                id: 27,
+                type: "Soal Cerita",
+                question: "Seorang pedagang memiliki 30 kg gula pasir dan 45 kg tepung terigu. Keduanya akan dikemas ke dalam kantong belanja dengan berat yang sama banyak. Berapa kantong belanja paling banyak yang dibutuhkan?",
+                correctAnswer: "15 kantong",
+                distractors: ["5 kantong", "10 kantong", "30 kantong"],
+                explanation: "Cari FPB dari 30 dan 45. Faktor 30: 1, 2, 3, 5, 6, 10, 15, 30 | Faktor 45: 1, 3, 5, 9, 15, 45. FPB = 15."
+            },
+            {
+                id: 28,
+                type: "Soal Cerita",
+                question: "Di perpustakaan kelas terdapat 32 buku cerita dan 40 buku pengetahuan. Buku-buku itu akan ditata ke dalam rak dengan jumlah sama banyak tiap raknya. Berapa rak paling banyak yang dibutuhkan?",
+                correctAnswer: "8 rak",
+                distractors: ["4 rak", "10 rak", "16 rak"],
+                explanation: "Cari FPB dari 32 dan 40. Faktor 32: 1, 2, 4, 8, 16, 32 | Faktor 40: 1, 2, 4, 5, 8, 10, 20, 40. FPB = 8 rak."
+            },
+            {
+                id: 29,
+                type: "Soal Cerita",
+                question: "Ibu Guru membagikan 24 pensil warna dan 36 krayon kepada beberapa kelompok belajar sama banyak. Jika setiap kelompok mendapat bagian yang sama, berapa jumlah pensil warna yang diterima setiap kelompok?",
+                correctAnswer: "2 pensil warna",
+                distractors: ["3 pensil warna", "4 pensil warna", "12 pensil warna"],
+                explanation: "FPB dari 24 dan 36 adalah 12 (ada 12 kelompok). Maka setiap kelompok mendapat 24 ÷ 12 = 2 pensil warna."
+            },
+            {
+                id: 30,
+                type: "Soal Cerita",
+                question: "Edo memiliki 12 roti cokelat, 18 roti keju, dan 30 roti stroberi. Semua roti akan dimasukkan ke dalam kotak bekal sama banyak. Berapa kotak bekal paling banyak yang diperlukan Edo?",
+                correctAnswer: "6 kotak",
+                distractors: ["3 kotak", "4 kotak", "12 kotak"],
+                explanation: "Cari FPB dari 12, 18, dan 30. Faktor 12: 1,2,3,4,6,12 | Faktor 18: 1,2,3,6,9,18 | Faktor 30: 1,2,3,5,6,10,15,30. FPB = 6 kotak."
+            }
+        ];
+
+        // --- STATE APLIKASI YANG DISIMPAN DI LOCALSTORAGE ---
+        let quizState = {
+            currentIndex: 0,
+            shuffledOptionsMap: {}, 
+            userAnswers: {} 
+        };
+
+        // Fungsi Pengacak Fisher-Yates (Memastikan posisi jawaban benar acak & tidak berpola)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Inisialisasi atau Muat State dari LocalStorage
+        function loadOrInitState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.shuffledOptionsMap && Object.keys(parsed.shuffledOptionsMap).length === rawQuestions.length) {
+                        quizState = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("Gagal membaca localStorage, membuat sesi baru.", e);
+            }
+
+            const newShuffledMap = {};
+            rawQuestions.forEach((q, idx) => {
+                const allOpts = [q.correctAnswer, ...q.distractors];
+                newShuffledMap[idx] = shuffleArray(allOpts);
+            });
+
+            quizState = {
+                currentIndex: 0,
+                shuffledOptionsMap: newShuffledMap,
+                userAnswers: {}
+            };
+            saveState();
+        }
+
+        // Simpan State ke LocalStorage + Animasi Badge Tersimpan
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(quizState));
+                const badge = document.getElementById('save-badge');
+                if (badge) {
+                    badge.classList.add('bounce-short');
+                    setTimeout(() => badge.classList.remove('bounce-short'), 450);
+                }
+            } catch (e) {
+                console.warn("Gagal menyimpan ke localStorage:", e);
+            }
+        }
+
+        // --- RENDER TAMPILAN SOAL SAAT INI ---
+        function renderQuestion() {
+            const idx = quizState.currentIndex;
+            const q = rawQuestions[idx];
+            const options = quizState.shuffledOptionsMap[idx];
+            const userSelectedOpt = quizState.userAnswers[idx];
+            const isAnswered = userSelectedOpt !== undefined;
+
+            // Update Header Kartu Soal
+            document.getElementById('q-number').textContent = idx + 1;
+            const typeBadge = document.getElementById('q-type-badge');
+            if (q.type === "Soal Cerita") {
+                typeBadge.className = "px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800";
+                typeBadge.textContent = "📚 Soal Cerita";
+            } else {
+                typeBadge.className = "px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-teal-100 text-teal-800";
+                typeBadge.textContent = "🔢 Soal Langsung";
+            }
+
+            const statusText = document.getElementById('q-status-text');
+            if (isAnswered) {
+                const isCorrect = userSelectedOpt === q.correctAnswer;
+                statusText.textContent = isCorrect ? "✅ Dijawab Benar" : "❌ Dijawab Salah";
+                statusText.className = isCorrect ? "text-xs font-extrabold text-emerald-600" : "text-xs font-extrabold text-rose-600";
+            } else {
+                statusText.textContent = "Pilih salah satu jawaban";
+                statusText.className = "text-xs font-bold text-slate-400";
+            }
+
+            // Update Teks Pertanyaan
+            document.getElementById('q-text').textContent = q.question;
+
+            // Render Opsi Pilihan Ganda (A, B, C, D)
+            const letters = ['A', 'B', 'C', 'D'];
+            const optContainer = document.getElementById('options-container');
+            optContainer.innerHTML = '';
+
+            options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.disabled = isAnswered;
+
+                let btnStyle = "bg-white hover:bg-emerald-50 border-slate-200 hover:border-emerald-400 text-slate-800 shadow-sm active:scale-[0.99]";
+                let badgeStyle = "bg-emerald-100 text-emerald-800";
+
+                if (isAnswered) {
+                    if (optText === q.correctAnswer) {
+                        btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-200";
+                        badgeStyle = "bg-emerald-500 text-white";
+                    } else if (optText === userSelectedOpt && optText !== q.correctAnswer) {
+                        btnStyle = "bg-rose-50 border-rose-500 text-rose-950 ring-2 ring-rose-200";
+                        badgeStyle = "bg-rose-500 text-white";
+                    } else {
+                        btnStyle = "bg-slate-50 border-slate-200 text-slate-400 opacity-75 cursor-not-allowed";
+                        badgeStyle = "bg-slate-200 text-slate-500";
+                    }
+                }
+
+                btn.className = `w-full text-left p-4 rounded-2xl border-2 font-bold transition-all flex items-center gap-3.5 ${btnStyle}`;
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl flex items-center justify-center font-display text-base flex-shrink-0 ${badgeStyle}">
+                        ${letters[optIdx]}
+                    </span>
+                    <span class="text-base sm:text-lg leading-snug">${optText}</span>
+                `;
+
+                if (!isAnswered) {
+                    btn.onclick = () => handleSelectAnswer(optText);
+                }
+
+                optContainer.appendChild(btn);
+            });
+
+            // Tampilkan atau Sembunyikan Kotak Umpan Balik Langsung
+            const fbBox = document.getElementById('feedback-box');
+            if (isAnswered) {
+                const isCorrect = userSelectedOpt === q.correctAnswer;
+                fbBox.classList.remove('hidden');
+
+                if (isCorrect) {
+                    fbBox.className = "rounded-2xl p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-950 fade-in";
+                    document.getElementById('feedback-icon').textContent = "🎉";
+                    document.getElementById('feedback-title').textContent = "Hebat! Jawaban Kamu Benar!";
+                    document.getElementById('feedback-title').className = "font-display text-lg sm:text-xl font-bold text-emerald-700";
+                } else {
+                    fbBox.className = "rounded-2xl p-5 border-2 bg-rose-50 border-rose-300 text-rose-950 fade-in";
+                    document.getElementById('feedback-icon').textContent = "💡";
+                    document.getElementById('feedback-title').textContent = `Kurang Tepat! Jawaban yang benar adalah ${q.correctAnswer}`;
+                    document.getElementById('feedback-title').className = "font-display text-lg sm:text-xl font-bold text-rose-700";
+                }
+                document.getElementById('feedback-explanation').innerHTML = `<strong>Pembahasan:</strong> ${q.explanation}`;
+            } else {
+                fbBox.classList.add('hidden');
+            }
+
+            // Update Tombol Prev / Next
+            document.getElementById('btn-prev').disabled = idx === 0;
+            const btnNext = document.getElementById('btn-next');
+            if (idx === rawQuestions.length - 1) {
+                btnNext.innerHTML = `Lihat Hasil Akhir <span>🏆</span>`;
+                btnNext.className = "px-6 py-3 rounded-2xl font-bold text-sm sm:text-base bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-md transition-all flex items-center gap-2";
+            } else {
+                btnNext.innerHTML = `Selanjutnya <span>➡️</span>`;
+                btnNext.className = "px-6 py-3 rounded-2xl font-bold text-sm sm:text-base bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all flex items-center gap-2";
+            }
+
+            updateNavigationAndStats();
+        }
+
+        // --- SAAT USER MEMILIH JAWABAN ---
+        function handleSelectAnswer(selectedOptionText) {
+            const idx = quizState.currentIndex;
+            if (quizState.userAnswers[idx] !== undefined) return;
+
+            quizState.userAnswers[idx] = selectedOptionText;
+            saveState();
+            renderQuestion();
+
+            if (Object.keys(quizState.userAnswers).length === rawQuestions.length) {
+                updateSummaryCard();
+                document.getElementById('summary-card').classList.remove('hidden');
+            }
+        }
+
+        // --- UPDATE NAVIGASI GRID 30 NOMOR & SKOR ---
+        function updateNavigationAndStats() {
+            const navGrid = document.getElementById('nav-grid');
+            navGrid.innerHTML = '';
+
+            let correctCount = 0;
+            let answeredCount = 0;
+
+            rawQuestions.forEach((q, idx) => {
+                const userAns = quizState.userAnswers[idx];
+                const isAnswered = userAns !== undefined;
+                const isCurrent = idx === quizState.currentIndex;
+
+                let btnClass = "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200";
+                if (isAnswered) {
+                    answeredCount++;
+                    if (userAns === q.correctAnswer) {
+                        correctCount++;
+                        btnClass = "bg-emerald-500 text-white border-emerald-600";
+                    } else {
+                        btnClass = "bg-rose-500 text-white border-rose-600";
+                    }
+                }
+
+                if (isCurrent) {
+                    btnClass += " ring-2 ring-offset-1 ring-teal-500 scale-105 font-extrabold";
+                }
+
+                const navBtn = document.createElement('button');
+                navBtn.className = `h-10 rounded-xl font-display text-sm font-bold border transition-all flex items-center justify-center ${btnClass}`;
+                navBtn.textContent = idx + 1;
+                navBtn.onclick = () => jumpToQuestion(idx);
+                navGrid.appendChild(navBtn);
+            });
+
+            document.getElementById('score-correct').textContent = correctCount;
+            document.getElementById('answered-counter').textContent = `${answeredCount} / 30 Terjawab`;
+            const pct = Math.round((answeredCount / rawQuestions.length) * 100);
+            document.getElementById('top-progress-bar').style.width = `${pct}%`;
+        }
+
+        // --- FUNGSI NAVIGASI PINDAH SOAL ---
+        function jumpToQuestion(index) {
+            quizState.currentIndex = index;
+            saveState();
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (quizState.currentIndex > 0) {
+                quizState.currentIndex--;
+                saveState();
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (quizState.currentIndex < rawQuestions.length - 1) {
+                quizState.currentIndex++;
+                saveState();
+                renderQuestion();
+            } else {
+                showSummaryModal();
+            }
+        }
+
+        // --- REKAP NILAI & PREDIKAT ---
+        function updateSummaryCard() {
+            let correct = 0;
+            let answered = 0;
+
+            rawQuestions.forEach((q, idx) => {
+                if (quizState.userAnswers[idx] !== undefined) {
+                    answered++;
+                    if (quizState.userAnswers[idx] === q.correctAnswer) {
+                        correct++;
+                    }
+                }
+            });
+
+            const wrong = answered - correct;
+            const score = Math.round((correct / rawQuestions.length) * 100);
+
+            document.getElementById('sum-correct').textContent = correct;
+            document.getElementById('sum-wrong').textContent = wrong;
+            document.getElementById('sum-score').textContent = score;
+
+            let predikat = "Terus Berlatih Ya! 💪";
+            if (score >= 90) predikat = "Sangat Memuaskan! Detektif FPB Hebat! 🏆";
+            else if (score >= 75) predikat = "Hebat! Kamu Sudah Paham Faktor & FPB! 🌟";
+            else if (score >= 60) predikat = "Cukup Bagus! Ayo Tingkatkan Lagi! 👍";
+
+            document.getElementById('sum-predicate').textContent = `Predikat: ${predikat}`;
+        }
+
+        function showSummaryModal() {
+            updateSummaryCard();
+            const sumCard = document.getElementById('summary-card');
+            sumCard.classList.remove('hidden');
+            sumCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // --- MODAL KONFIRMASI RESET QUIZ ---
+        function openResetConfirm() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetConfirm() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetQuiz() {
+            localStorage.removeItem(STORAGE_KEY);
+            document.getElementById('summary-card').classList.add('hidden');
+            closeResetConfirm();
+            loadOrInitState();
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- INISIALISASI SAAT HALAMAN DIMUAT ---
+        window.onload = function() {
+            loadOrInitState();
+            renderQuestion();
+            if (Object.keys(quizState.userAnswers).length === rawQuestions.length) {
+                updateSummaryCard();
+                document.getElementById('summary-card').classList.remove('hidden');
+            }
+        };
+    </script>
+</body>
+</html>
